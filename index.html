@@ -1,12 +1,116 @@
-<article class="feature"><div class="ico">▦</div><div><h3>All-subject practice</h3><p>Practise mixed questions from every available subject.</p></div></article><article class="feature"><div class="ico">▤</div><div><h3>Subject-wise practice</h3><p>Choose a subject and focus your practice session.</p></div></article><article class="feature"><div class="ico">☷</div><div><h3>Chapter-wise practice</h3><p>Select a chapter to practise specific topics.</p></div></article><article class="feature"><div class="ico">✓</div><div><h3>Answer explanations</h3><p>Review the correct answer and detailed solution.</p></div></article><article class="feature"><div class="ico">♛</div><div><h3>Leaderboard</h3><p>View rankings and compare practice performance.</p></div></article><article class="feature"><div class="ico">◉</div><div><h3>Accuracy summary</h3><p>Review correct answers, attempts and accuracy after practice.</p></div></article>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MicroMCQ – MCQ practice app for Android</title>
+<style>
+:root{--ink:#2b1620;--brand:#8a1f47;--soft:#fbf3f6;--line:#ecd9e0;--muted:#6d5961}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:#fff;line-height:1.6}
+img{max-width:100%;display:block}
+a{color:inherit}
+.wrap{width:min(1100px,92%);margin:0 auto}
+header{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);z-index:5}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;flex-wrap:wrap}
+.logo{font-weight:800;font-size:1.3rem;color:var(--brand);text-decoration:none}
+nav{display:flex;gap:18px}
+nav a{text-decoration:none;font-size:.95rem}
+section{padding:64px 0}
+.hero{background:var(--soft);text-align:center}
+.hero h1{font-size:clamp(2rem,6vw,3.4rem);line-height:1.15;margin-bottom:14px}
+.hero p{color:var(--muted);max-width:560px;margin:0 auto 26px}
+.btn{display:inline-block;background:var(--brand);color:#fff;text-decoration:none;padding:13px 26px;border-radius:10px;font-weight:700;white-space:nowrap}
+.btn.white{background:#fff;color:var(--brand)}
+.head{text-align:center;margin-bottom:34px}
+.head h2{font-size:clamp(1.5rem,4vw,2.2rem);line-height:1.25}
+.head p{color:var(--muted)}
+.kicker{color:var(--brand);font-weight:700;font-size:.9rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+.feature{display:flex;gap:14px;border:1px solid var(--line);border-radius:14px;padding:20px}
+.ico{flex:0 0 44px;height:44px;display:grid;place-items:center;background:var(--soft);color:var(--brand);border-radius:10px;font-size:1.3rem}
+.feature p{color:var(--muted);font-size:.95rem}
+.gallery{background:var(--soft)}
+.gallery .wrap{overflow:hidden}
+.screens{display:flex;width:max-content;animation:scroll 40s linear infinite}
+.screens:hover{animation-play-state:paused}
+.shot{width:220px;margin-right:20px;text-align:center}
+.shot img{width:100%;border-radius:18px;border:1px solid var(--line);margin-bottom:10px}
+.shot p{color:var(--muted);font-size:.9rem}
+@keyframes scroll{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.screens{animation:none}.gallery .wrap{overflow-x:auto}}
+.download{background:var(--brand);color:#fff;border-radius:20px;padding:40px;display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.pill{border:1px solid rgba(255,255,255,.4);border-radius:99px;padding:3px 12px;font-size:.85rem}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.step{display:flex;gap:14px}
+.step .n{flex:0 0 36px;height:36px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:700}
+.step p{color:var(--muted)}
+footer{border-top:1px solid var(--line);padding:24px 0;font-size:.9rem}
+.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.links{display:flex;gap:18px}
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+<a class="logo" href="#">MicroMCQ</a>
+<nav><a href="#features">Features</a><a href="#screenshots">Screenshots</a><a href="#download">Download</a><a href="#install">Install</a></nav>
+</div></header>
+<main>
+
+<section class="hero"><div class="wrap">
+<h1>Practise MCQs on your phone</h1>
+<p>Practise by subject or chapter, check explanations and track your accuracy.</p>
+<a class="btn" href="#download">Download for Android</a>
+</div></section>
+
+<section id="features"><div class="wrap">
+<div class="head"><div class="kicker">Features</div><h2>What you can do in MicroMCQ</h2></div>
+<div class="grid">
+<article class="feature"><div class="ico">▦</div><div><h3>All-subject practice</h3><p>Practise mixed questions from every available subject.</p></div></article>
+<article class="feature"><div class="ico">▤</div><div><h3>Subject-wise practice</h3><p>Choose a subject and focus your practice session.</p></div></article>
+<article class="feature"><div class="ico">☷</div><div><h3>Chapter-wise practice</h3><p>Select a chapter to practise specific topics.</p></div></article>
+<article class="feature"><div class="ico">✓</div><div><h3>Answer explanations</h3><p>Review the correct answer and detailed solution.</p></div></article>
+<article class="feature"><div class="ico">♛</div><div><h3>Leaderboard</h3><p>View rankings and compare practice performance.</p></div></article>
+<article class="feature"><div class="ico">◉</div><div><h3>Accuracy summary</h3><p>Review correct answers, attempts and accuracy after practice.</p></div></article>
 </div></div></section>
-<section class="gallery" id="screenshots"><div class="wrap"><div class="head"><div class="kicker">Inside MicroMCQ</div><h2>Take a look at the app</h2><p>Real screenshots from the MicroMCQ Android app.</p></div><div class="screens">
-<article class="shot"><img src="assets/app-screen-2.webp" alt="MicroMCQ practice dashboard"><h3>Practice dashboard</h3><p>Choose a practice mode.</p></article><article class="shot"><img src="assets/app-screen-3.webp" alt="Select number of questions"><h3>Choose question count</h3><p>Set the length of your session.</p></article><article class="shot"><img src="assets/app-screen-4.webp" alt="Choose a subject"><h3>Subject selection</h3><p>Browse available subjects.</p></article><article class="shot"><img src="assets/app-screen-5.webp" alt="Choose a chapter"><h3>Chapter selection</h3><p>Focus on a specific chapter.</p></article><article class="shot"><img src="assets/app-screen-6.webp" alt="MCQ question screen"><h3>MCQ practice</h3><p>Answer questions in the app.</p></article><article class="shot"><img src="assets/app-screen-1.webp" alt="Answer explanation screen"><h3>Detailed explanations</h3><p>Understand the answer and solution.</p></article>
-<article class="shot"><img src="assets/app-screen-2.webp" alt="MicroMCQ practice dashboard"><h3>Practice dashboard</h3><p>Choose a practice mode.</p></article><article class="shot"><img src="assets/app-screen-3.webp" alt="Select number of questions"><h3>Choose question count</h3><p>Set the length of your session.</p></article><article class="shot"><img src="assets/app-screen-4.webp" alt="Choose a subject"><h3>Subject selection</h3><p>Browse available subjects.</p></article><article class="shot"><img src="assets/app-screen-5.webp" alt="Choose a chapter"><h3>Chapter selection</h3><p>Focus on a specific chapter.</p></article><article class="shot"><img src="assets/app-screen-6.webp" alt="MCQ question screen"><h3>MCQ practice</h3><p>Answer questions in the app.</p></article><article class="shot"><img src="app-screen-1.webp" alt="Answer explanation screen"><h3>Detailed explanations</h3><p>Understand the answer and solution.</p></article>
+
+<section class="gallery" id="screenshots"><div class="wrap">
+<div class="head"><div class="kicker">Inside MicroMCQ</div><h2>Take a look at the app</h2><p>Real screenshots from the MicroMCQ Android app.</p></div>
+<div class="screens">
+<article class="shot"><img src="app-screen-2.webp" alt="MicroMCQ practice dashboard"><h3>Practice dashboard</h3><p>Choose a practice mode.</p></article>
+<article class="shot"><img src="app-screen-3.webp" alt="Select number of questions"><h3>Choose question count</h3><p>Set the length of your session.</p></article>
+<article class="shot"><img src="app-screen-4.webp" alt="Choose a subject"><h3>Subject selection</h3><p>Browse available subjects.</p></article>
+<article class="shot"><img src="app-screen-5.webp" alt="Choose a chapter"><h3>Chapter selection</h3><p>Focus on a specific chapter.</p></article>
+<article class="shot"><img src="app-screen-6.webp" alt="MCQ question screen"><h3>MCQ practice</h3><p>Answer questions in the app.</p></article>
+<article class="shot"><img src="app-screen-1.webp" alt="Answer explanation screen"><h3>Detailed explanations</h3><p>Understand the answer and solution.</p></article>
+<!-- Second copy: seamless scrolling ke liye -->
+<article class="shot" aria-hidden="true"><img src="app-screen-2.webp" alt=""><h3>Practice dashboard</h3><p>Choose a practice mode.</p></article>
+<article class="shot" aria-hidden="true"><img src="app-screen-3.webp" alt=""><h3>Choose question count</h3><p>Set the length of your session.</p></article>
+<article class="shot" aria-hidden="true"><img src="app-screen-4.webp" alt=""><h3>Subject selection</h3><p>Browse available subjects.</p></article>
+<article class="shot" aria-hidden="true"><img src="app-screen-5.webp" alt=""><h3>Chapter selection</h3><p>Focus on a specific chapter.</p></article>
+<article class="shot" aria-hidden="true"><img src="app-screen-6.webp" alt=""><h3>MCQ practice</h3><p>Answer questions in the app.</p></article>
+<article class="shot" aria-hidden="true"><img src="app-screen-1.webp" alt=""><h3>Detailed explanations</h3><p>Understand the answer and solution.</p></article>
 </div></div></section>
-<section id="download"><div class="wrap"><div class="download"><div><div class="kicker" style="color:#f0cbd8">Start practising today</div><h2>Get MicroMCQ for Android</h2><p>Download the official MicroMCQ APK on your Android phone.</p><div class="pills"><span class="pill">Version 1.0.0</span><span class="pill">APK · 21.7 MB</span><span class="pill">Android only</span></div></div><a class="btn white" href="https://github.com/mohamm8055adaadil/micromcq-app/releases/download/v1.0.0/MicroMCQ_v1.0.apk">Download APK &nbsp; ↓</a></div></div></section>
-<section id="install"><div class="wrap"><div class="head"><div class="kicker">Quick installation</div><h2>How to install MicroMCQ</h2><p>Install the APK on your Android device in a few steps.</p></div><div class="steps"><div class="step"><span class="n">1</span><div><b>Download the APK</b><p>Tap a Download button and wait for the APK file to finish downloading.</p></div></div><div class="step"><span class="n">2</span><div><b>Open the downloaded file</b><p>Open MicroMCQ_v1.0.apk from your phone's Downloads folder.</p></div></div><div class="step"><span class="n">3</span><div><b>Follow Android's prompt</b><p>If Android asks, allow installation from this source only if you trust this APK.</p></div></div></div></div></section>
+
+<section id="download"><div class="wrap"><div class="download">
+<div><div class="kicker" style="color:#f0cbd8">Start practising today</div><h2>Get MicroMCQ for Android</h2><p>Download the official MicroMCQ APK on your Android phone.</p>
+<div class="pills"><span class="pill">Version 1.0.0</span><span class="pill">APK · 21.7 MB</span><span class="pill">Android only</span></div></div>
+<a class="btn white" href="https://github.com/mohamm8055adaadil/micromcq-app/releases/download/v1.0.0/MicroMCQ_v1.0.apk">Download APK &nbsp;↓</a>
+</div></div></section>
+
+<section id="install"><div class="wrap">
+<div class="head"><div class="kicker">Quick installation</div><h2>How to install MicroMCQ</h2><p>Install the APK on your Android device in a few steps.</p></div>
+<div class="steps">
+<div class="step"><span class="n">1</span><div><b>Download the APK</b><p>Tap a Download button and wait for the APK file to finish downloading.</p></div></div>
+<div class="step"><span class="n">2</span><div><b>Open the downloaded file</b><p>Open MicroMCQ_v1.0.apk from your phone's Downloads folder.</p></div></div>
+<div class="step"><span class="n">3</span><div><b>Follow Android's prompt</b><p>If Android asks, allow installation from this source only if you trust this APK.</p></div></div>
+</div></div></section>
 </main>
-<footer><div class="wrap foot"><span>© <span id="year"></span> MicroMCQ. All rights reserved.</span><div class="links"><a href="https://sites.google.com/view/micromcq-privacy-policy/home" target="_blank" rel="noopener">Privacy Policy</a><a href="https://github.com/mohamm8055adaadil/micromcq-app/releases" target="_blank" rel="noopener">Release notes</a></div></div></footer>
-<script>document.getElementById("year").textContent=new Date().getFullYear();</script></body></html>
-<script>document.getElementById("year").textContent=new Date().getFullYear();</script></body></html>
+
+<footer><div class="wrap foot"><span>© <span id="year"></span> MicroMCQ. All rights reserved.</span>
+<div class="links"><a href="https://sites.google.com/view/micromcq-privacy-policy/home" target="_blank" rel="noopener">Privacy Policy</a><a href="https://github.com/mohamm8055adaadil/micromcq-app/releases" target="_blank" rel="noopener">Release notes</a></div></div></footer>
+<script>document.getElementById("year").textContent=new Date().getFullYear();</script>
+</body>
+</html>
