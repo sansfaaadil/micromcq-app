@@ -59,7 +59,7 @@
         <li>Questions and other shared app content will not be deleted.</li>
         <li>Some records may remain where retention is required by law or for security purposes. Update this statement if your app retains any such data.</li>
       </ul>
-      <p>Sign in using the same Google account you used in MicroMCQ. We check that a matching MicroMCQ user profile exists before showing the delete option.</p>
+      <p>Sign in using the same Google account you used in MicroMCQ. We verify your Firebase account and show any matching MicroMCQ profile details before deletion.</p>
     </section>
 
     <section class="card">
@@ -71,6 +71,10 @@
         <p id="accountHint">Your account has been verified.</p>
         <div class="profile-grid" id="profileGrid">
           <div class="profile-item wide"><span class="label">App</span><span class="value">MicroMCQ</span></div>
+          <div class="profile-item wide">
+  <span class="label">User UID</span>
+  <span class="value" id="profileUid">—</span>
+</div>
           <div class="profile-item wide"><span class="label">Profile name</span><span class="value" id="profileName">—</span></div>
           <div class="profile-item"><span class="label">Total attempts</span><span class="value" id="totalAttempted">—</span></div>
           <div class="profile-item"><span class="label">Correct answers</span><span class="value" id="totalCorrect">—</span></div>
@@ -97,10 +101,9 @@
   </main>
 
   <script type="module">
-    // Paste your Firebase Web App configuration below.
-    // Firebase Web config is public client configuration, not an Admin SDK secret.
-    // For Firebase JS SDK v7.20.0 and later, measurementId is optional
-    const firebaseConfig = {
+    // 1) Paste your Firebase Web App config values below.
+    // These are public client config values. NEVER paste a service-account private key here.
+     const firebaseConfig = {
       apiKey: "AIzaSyAczudLkmwcixvxT67wxWOWKuZjiS_hFd4",
       authDomain: "micromcq-6ecf1.firebaseapp.com",
       projectId: "micromcq-6ecf1",
@@ -124,8 +127,10 @@
     const googleBtn = $("googleBtn");
     const deleteBtn = $("deleteBtn");
     const confirmCheck = $("confirmCheck");
-    let auth, db, provider;
-    let currentProfileExists = false;
+
+    let auth = null;
+    let db = null;
+    let provider = null;
     let busy = false;
 
     $("year").textContent = new Date().getFullYear();
@@ -134,40 +139,70 @@
       statusBox.textContent = message;
       statusBox.className = `status show ${type}`;
     }
+
     function clearStatus() {
       statusBox.textContent = "";
       statusBox.className = "status";
     }
+
     function setBusy(value) {
       busy = value;
       googleBtn.disabled = value;
       deleteBtn.disabled = value || !confirmCheck.checked;
       $("signOutBtn").disabled = value;
     }
+
     function configIsMissing() {
-      return Object.values(firebaseConfig).some(v => !v || v.startsWith("YOUR_"));
+      return Object.values(firebaseConfig).some(
+        value => !value || value.startsWith("YOUR_")
+      );
     }
+
     function formatCount(value) {
-      const n = Number(value);
-      return Number.isFinite(n) && n >= 0 ? Math.floor(n).toLocaleString("en-IN") : "0";
+      const number = Number(value);
+      return Number.isFinite(number) && number >= 0
+        ? Math.floor(number).toLocaleString("en-IN")
+        : "0";
     }
+
     function friendlyError(error) {
       const code = error?.code || "";
-      if (code.includes("popup-closed-by-user")) return "Google sign-in was cancelled. Please try again.";
-      if (code.includes("unauthorized-domain")) return "This website domain is not authorized in Firebase Authentication. Add your GitHub Pages domain in Firebase Console.";
-      if (code.includes("network-request-failed")) return "Network error. Check your internet connection and try again.";
-      if (code.includes("requires-recent-login")) return "Google verification expired. Sign in again and retry account deletion.";
-      if (code.includes("permission-denied")) return "Firestore denied access. Check the rules for users/{userId}.";
-      if (code.includes("user-mismatch")) return "The Google account does not match this MicroMCQ account.";
+
+      if (code.includes("popup-closed-by-user")) {
+        return "Google sign-in was cancelled. Please try again.";
+      }
+      if (code.includes("unauthorized-domain")) {
+        return "This website domain is not authorized in Firebase Authentication. Add your GitHub Pages domain in Firebase Console.";
+      }
+      if (code.includes("network-request-failed")) {
+        return "Network error. Check your internet connection and try again.";
+      }
+      if (code.includes("requires-recent-login")) {
+        return "Google verification expired. Sign in again and retry account deletion.";
+      }
+      if (code.includes("permission-denied")) {
+        return "Firestore denied access. Check the rules for users/{userId}.";
+      }
+      if (code.includes("user-mismatch")) {
+        return "The Google account does not match this MicroMCQ account.";
+      }
+      if (code.includes("user-token-expired")) {
+        return "Your sign-in session expired. Sign in again and retry.";
+      }
+
       return error?.message || "Something went wrong. Please try again or contact support.";
     }
 
     function initFirebase() {
       if (configIsMissing()) {
-        showStatus("Setup required: add your Firebase Web App configuration in this file before publishing.", "error");
+        showStatus(
+          "Setup required: add your Firebase Web App configuration in this file before publishing.",
+          "error"
+        );
         googleBtn.disabled = true;
         return false;
       }
+
       const app = initializeApp(firebaseConfig);
       auth = getAuth(app);
       db = getFirestore(app);
@@ -176,17 +211,35 @@
       return true;
     }
 
+    function resetAccountScreen() {
+      $("accountBox").classList.remove("show");
+      $("deleteArea").classList.add("hidden");
+      $("signOutBtn").classList.add("hidden");
+      googleBtn.classList.remove("hidden");
+      googleBtn.disabled = false;
+      $("accountEmail").textContent = "";
+      $("accountHint").textContent = "Your account has been verified.";
+      $("profileUid").textContent = "—";
+      $("profileName").textContent = "—";
+      $("totalAttempted").textContent = "—";
+      $("totalCorrect").textContent = "—";
+      confirmCheck.checked = false;
+    }
+
     async function refreshAccount(user) {
       clearStatus();
+
       $("accountBox").classList.add("show");
       $("accountEmail").textContent = user.email || "Google account signed in";
       $("deleteArea").classList.add("hidden");
       $("signOutBtn").classList.remove("hidden");
       googleBtn.classList.add("hidden");
       confirmCheck.checked = false;
-      currentProfileExists = false;
 
-      // Reset displayed values before fetching to avoid showing another user's data.
+      // Display UID from the authenticated Firebase user, not from editable profile data.
+      $("profileUid").textContent = user.uid;
+
+      // Reset profile values before reading Firestore.
       $("profileName").textContent = "—";
       $("totalAttempted").textContent = "—";
       $("totalCorrect").textContent = "—";
@@ -196,20 +249,29 @@
 
       if (profileSnap.exists()) {
         const profile = profileSnap.data();
-        currentProfileExists = true;
+
         $("profileName").textContent = String(profile.name || "Not provided");
         $("totalAttempted").textContent = formatCount(profile.totalAttempted);
         $("totalCorrect").textContent = formatCount(profile.totalCorrect);
-        $("accountHint").textContent = "Your MicroMCQ profile was found. Check the details before continuing.";
-        showStatus("Account verified. Review your profile and confirm if you want to permanently delete it.", "info");
+        $("accountHint").textContent =
+          "Your MicroMCQ profile was found. Check the details before continuing.";
+
+        showStatus(
+          "Account verified. Review your profile and confirm if you want to permanently delete it.",
+          "info"
+        );
       } else {
-        // This can happen if a previous attempt deleted Firestore but Auth deletion failed.
-        // Keep deletion available so the remaining Firebase Authentication account can be removed.
-        $("accountHint").textContent = "The profile document is already absent. This may be a retry after an incomplete deletion.";
+        // Supports retry if the profile document was deleted in an earlier interrupted attempt.
         $("profileName").textContent = "Already deleted";
         $("totalAttempted").textContent = "—";
         $("totalCorrect").textContent = "—";
-        showStatus("No profile document was found. You can still remove the remaining signed-in Firebase account.", "info");
+        $("accountHint").textContent =
+          "The profile document is already absent. You can still delete the remaining Firebase Authentication account.";
+
+        showStatus(
+          "No profile document was found. You can still remove the remaining signed-in Firebase account.",
+          "info"
+        );
       }
 
       $("deleteArea").classList.remove("hidden");
@@ -218,6 +280,7 @@
 
     googleBtn.addEventListener("click", async () => {
       if (!auth && !initFirebase()) return;
+
       setBusy(true);
       try {
         const result = await signInWithPopup(auth, provider);
@@ -235,15 +298,11 @@
 
     $("signOutBtn").addEventListener("click", async () => {
       if (!auth) return;
+
       setBusy(true);
       try {
         await signOut(auth);
-        $("accountBox").classList.remove("show");
-        $("deleteArea").classList.add("hidden");
-        $("signOutBtn").classList.add("hidden");
-        googleBtn.classList.remove("hidden");
-        googleBtn.disabled = false;
-        currentProfileExists = false;
+        resetAccountScreen();
         clearStatus();
       } catch (error) {
         showStatus(friendlyError(error), "error");
@@ -255,30 +314,35 @@
     deleteBtn.addEventListener("click", async () => {
       const user = auth?.currentUser;
       if (!user || !confirmCheck.checked || busy) return;
-      if (!window.confirm("Permanently delete this MicroMCQ account? This cannot be undone.")) return;
+
+      const confirmed = window.confirm(
+        "Permanently delete this MicroMCQ account? This cannot be undone."
+      );
+      if (!confirmed) return;
 
       setBusy(true);
       showStatus("Verifying your Google account again…", "info");
 
       try {
-        // Re-authenticate immediately before any permanent deletion.
+        // Re-authenticate immediately before permanent deletion.
         const credentialResult = await reauthenticateWithPopup(user, provider);
+
         if (credentialResult.user.uid !== user.uid) {
           throw new Error("The verified Google account does not match. Nothing was deleted.");
         }
 
         const profileRef = doc(db, "users", user.uid);
 
-        // Delete the profile if it still exists. If it was removed during an earlier
-        // interrupted attempt, continue to Auth deletion instead of getting stuck.
+        // Delete the profile document if it still exists.
+        // If already absent from a previous attempt, continue to Auth deletion.
         const latestProfile = await getDoc(profileRef);
+
         if (latestProfile.exists()) {
           showStatus("Removing your MicroMCQ profile and statistics…", "info");
           await deleteDoc(profileRef);
         }
 
-        // Auth deletion is last. If it fails, the user can sign in again and retry;
-        // a missing Firestore profile will not block the next attempt.
+        // Firebase Auth deletion is last. If it fails, user can sign in and retry.
         showStatus("Removing your Firebase Authentication account…", "info");
         await deleteUser(user);
 
@@ -286,19 +350,33 @@
         $("deleteArea").classList.add("hidden");
         $("signOutBtn").classList.add("hidden");
         googleBtn.classList.add("hidden");
-        showStatus("Your Firebase account and matching MicroMCQ profile document have been deleted successfully.", "success");
+
+        showStatus(
+          "Your Firebase Authentication account and matching MicroMCQ profile document have been deleted successfully.",
+          "success"
+        );
       } catch (error) {
         const message = friendlyError(error);
-        showStatus("Deletion was not fully completed. " + message +
-          " If the profile was already removed, sign in again with the same Google account and retry; the website will continue with the remaining account deletion.", "error");
 
-        // Keep retry possible when the Firebase Auth account still exists.
+        showStatus(
+          "Deletion was not fully completed. " + message +
+          " If your profile was already removed, sign in again with the same Google account and retry. The website will continue with the remaining account deletion.",
+          "error"
+        );
+
+        // If Auth still exists, refresh the page details so the user can retry.
         if (auth?.currentUser) {
           try {
             await refreshAccount(auth.currentUser);
-            showStatus("Deletion is incomplete. Review the status and retry; any already-deleted profile will not block the remaining deletion.", "error");
+            showStatus(
+              "Deletion is incomplete. Review the account status and retry. A profile already deleted will not block the remaining account deletion.",
+              "error"
+            );
           } catch (refreshError) {
-            showStatus("Deletion is incomplete. " + friendlyError(refreshError), "error");
+            showStatus(
+              "Deletion is incomplete. " + friendlyError(refreshError),
+              "error"
+            );
           }
         }
       } finally {
