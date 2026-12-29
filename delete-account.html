@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071426">
+  <title>Delete MicroMCQ Account</title>
+  <meta name="description" content="Sign in to securely request permanent deletion of your MicroMCQ account and associated data.">
+  <style>
+    :root{color-scheme:dark;--bg:#071426;--panel:#0e2038;--panel2:#132944;--text:#eef6ff;--muted:#a9bad0;--blue:#1491d6;--line:#29415e;--red:#ff6b75;--green:#43d6a0}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;background:radial-gradient(circle at 15% 0%,#12345a 0,transparent 35%),var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+    .wrap{width:min(720px,calc(100% - 32px));margin:42px auto;padding-bottom:36px}
+    header{text-align:center;margin-bottom:24px}
+    .logo{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;margin:0 auto 12px;background:linear-gradient(145deg,#1491d6,#075b9b);font-size:25px;font-weight:800;box-shadow:0 12px 32px #0006}
+    h1{font-size:clamp(27px,5vw,36px);line-height:1.15;margin:8px 0}
+    .sub{color:var(--muted);margin:0}
+    .card{background:linear-gradient(180deg,#10243e,#0c1c31);border:1px solid var(--line);border-radius:22px;padding:24px;margin:16px 0;box-shadow:0 16px 40px #0003}
+    h2{font-size:19px;margin:0 0 12px}
+    p{margin:8px 0;color:var(--muted)}
+    ul{padding-left:21px;color:var(--muted);margin:10px 0}
+    li{margin:6px 0}
+    .btn{width:100%;border:0;border-radius:13px;padding:14px 18px;font-size:16px;font-weight:700;cursor:pointer;background:var(--blue);color:white;margin-top:12px}
+    .btn:disabled{opacity:.5;cursor:not-allowed}
+    .btn.secondary{background:#213a57;border:1px solid #3b5878}
+    .btn.danger{background:#b52e42}
+    .status{display:none;border-radius:12px;padding:12px 14px;margin-top:14px;font-size:14px}
+    .status.show{display:block}.status.info{background:#183755;color:#d9edff}.status.error{background:#4a1d2a;color:#ffdce1}.status.success{background:#123d34;color:#c8ffec}
+    .account{display:none;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:14px}
+    .account.show{display:block}.email{font-weight:700;overflow-wrap:anywhere}
+    .warning{border-left:4px solid var(--red);padding:10px 13px;background:#3a202c;border-radius:8px;color:#ffe4e7;margin:14px 0}
+    .check{display:flex;gap:10px;align-items:flex-start;margin:16px 0;color:var(--muted);font-size:14px}
+    .check input{margin-top:5px;transform:scale(1.15)}
+    footer{text-align:center;color:#8094ad;font-size:13px;padding:10px}
+    a{color:#75c9ff}
+    .hidden{display:none!important}
+    @media(max-width:520px){.wrap{margin:24px auto}.card{padding:19px}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div class="logo">MC</div>
+      <h1>Delete your MicroMCQ account</h1>
+      <p class="sub">Securely delete your account and associated profile data.</p>
+    </header>
+
+    <section class="card">
+      <h2>Before you continue</h2>
+      <p>Account deletion is permanent. When deletion succeeds, MicroMCQ will remove the signed-in Firebase account and its matching user profile document.</p>
+      <ul>
+        <li>Your MicroMCQ profile and its stored statistics in your user document will be deleted.</li>
+        <li>You will be signed out and will no longer be able to use that account.</li>
+        <li>Questions and other shared app content will not be deleted.</li>
+        <li>Some records may remain where retention is required by law or for security purposes. Update this statement if your app retains any such data.</li>
+      </ul>
+      <p>Sign in using the same Google account you used in MicroMCQ. We check that a matching MicroMCQ user profile exists before showing the delete option.</p>
+    </section>
+
+    <section class="card">
+      <h2>Verify your identity</h2>
+      <p>Sign in with Google to verify that you own the MicroMCQ account.</p>
+      <button class="btn" id="googleBtn">Continue with Google</button>
+      <div class="account" id="accountBox">
+        <div class="email" id="accountEmail"></div>
+        <p id="accountHint">Your account has been verified.</p>
+      </div>
+      <div class="status" id="status" role="status" aria-live="polite"></div>
+      <div id="deleteArea" class="hidden">
+        <div class="warning"><strong>Warning:</strong> This action cannot be undone. Make sure this is the correct Google account.</div>
+        <label class="check">
+          <input type="checkbox" id="confirmCheck">
+          <span>I understand that my MicroMCQ account and associated profile data will be permanently deleted.</span>
+        </label>
+        <button class="btn danger" id="deleteBtn" disabled>Permanently delete my account</button>
+      </div>
+      <button class="btn secondary hidden" id="signOutBtn">Sign out</button>
+    </section>
+
+    <section class="card">
+      <h2>Need help?</h2>
+      <p>If you cannot access the Google account used in MicroMCQ, contact the app support team at <strong>[ADD YOUR SUPPORT EMAIL]</strong>.</p>
+      <p><a href="./privacy-policy.html">Read MicroMCQ Privacy Policy</a> · <a href="./">Back to MicroMCQ</a></p>
+    </section>
+    <footer>© <span id="year"></span> MicroMCQ</footer>
+  </main>
+
+  <script type="module">
+    // STEP: Replace every YOUR_... value below with the config from
+    // Firebase Console > Project settings > Your apps > MicroMCQ Web App.
+
+    // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+    const firebaseConfig = {
+      apiKey: "AIzaSyAczudLkmwcixvxT67wxWOWKuZjiS_hFd4",
+      authDomain: "micromcq-6ecf1.firebaseapp.com",
+      projectId: "micromcq-6ecf1",
+      storageBucket: "micromcq-6ecf1.firebasestorage.app",
+      messagingSenderId: "997471579706",
+      appId: "1:997471579706:web:f679fabb5f225b983ecf03",
+    };
+
+
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+    import {
+      getAuth, GoogleAuthProvider, signInWithPopup, signOut,
+      reauthenticateWithPopup, deleteUser
+    } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+    import {
+      getFirestore, doc, getDoc, deleteDoc
+    } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+    const $ = (id) => document.getElementById(id);
+    const statusBox = $("status");
+    const googleBtn = $("googleBtn");
+    const deleteBtn = $("deleteBtn");
+    const confirmCheck = $("confirmCheck");
+    let app, auth, db, provider;
+    let currentUserDocExists = false;
+    let busy = false;
+
+    $("year").textContent = new Date().getFullYear();
+
+    function showStatus(message, type = "info") {
+      statusBox.textContent = message;
+      statusBox.className = `status show ${type}`;
+    }
+    function clearStatus() {
+      statusBox.textContent = "";
+      statusBox.className = "status";
+    }
+    function setBusy(value) {
+      busy = value;
+      googleBtn.disabled = value;
+      deleteBtn.disabled = value || !confirmCheck.checked || !currentUserDocExists;
+      $("signOutBtn").disabled = value;
+    }
+    function configIsMissing() {
+      return Object.values(firebaseConfig).some(v => !v || v.startsWith("YOUR_"));
+    }
+    function friendlyError(error) {
+      const code = error?.code || "";
+      if (code.includes("popup-closed-by-user")) return "Google sign-in was cancelled. Please try again.";
+      if (code.includes("unauthorized-domain")) return "This website domain is not authorized in Firebase Authentication. Add your GitHub Pages domain in Firebase Console.";
+      if (code.includes("network-request-failed")) return "Network error. Check your internet connection and try again.";
+      if (code.includes("requires-recent-login")) return "For security, sign in again and retry account deletion.";
+      if (code.includes("permission-denied")) return "Firestore denied this deletion. Check your Firestore Rules for users/{userId}.";
+      return error?.message || "Something went wrong. Please try again or contact support.";
+    }
+
+    function initFirebase() {
+      if (configIsMissing()) {
+        showStatus("Setup required: add your Firebase Web App configuration in this file before publishing.", "error");
+        googleBtn.disabled = true;
+        return false;
+      }
+      app = initializeApp(firebaseConfig);
+      auth = getAuth(app);
+      db = getFirestore(app);
+      provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: "select_account" });
+      return true;
+    }
+
+    async function refreshAccount(user) {
+      clearStatus();
+      $("accountBox").classList.add("show");
+      $("accountEmail").textContent = user.email || "Google account signed in";
+      $("deleteArea").classList.add("hidden");
+      $("signOutBtn").classList.remove("hidden");
+      googleBtn.classList.add("hidden");
+      confirmCheck.checked = false;
+      currentUserDocExists = false;
+
+      try {
+        const profileRef = doc(db, "users", user.uid);
+        const profileSnap = await getDoc(profileRef);
+        if (!profileSnap.exists()) {
+          $("accountHint").textContent = "No matching MicroMCQ profile was found for this Google account.";
+          showStatus("This Google account does not match an existing MicroMCQ user profile. Sign out and choose the Google account you used in the app.", "error");
+          return;
+        }
+        currentUserDocExists = true;
+        $("accountHint").textContent = "Matching MicroMCQ profile found. You can continue if this is your account.";
+        $("deleteArea").classList.remove("hidden");
+        setBusy(false);
+      } catch (error) {
+        showStatus("Could not verify your MicroMCQ profile. " + friendlyError(error), "error");
+      }
+    }
+
+    googleBtn.addEventListener("click", async () => {
+      if (!auth && !initFirebase()) return;
+      setBusy(true);
+      try {
+        const result = await signInWithPopup(auth, provider);
+        await refreshAccount(result.user);
+      } catch (error) {
+        showStatus(friendlyError(error), "error");
+      } finally {
+        setBusy(false);
+      }
+    });
+
+    confirmCheck.addEventListener("change", () => {
+      deleteBtn.disabled = busy || !confirmCheck.checked || !currentUserDocExists;
+    });
+
+    $("signOutBtn").addEventListener("click", async () => {
+      if (!auth) return;
+      setBusy(true);
+      try {
+        await signOut(auth);
+        $("accountBox").classList.remove("show");
+        $("deleteArea").classList.add("hidden");
+        $("signOutBtn").classList.add("hidden");
+        googleBtn.classList.remove("hidden");
+        googleBtn.disabled = false;
+        currentUserDocExists = false;
+        clearStatus();
+      } catch (error) {
+        showStatus(friendlyError(error), "error");
+      } finally {
+        setBusy(false);
+      }
+    });
+
+    deleteBtn.addEventListener("click", async () => {
+      const user = auth?.currentUser;
+      if (!user || !currentUserDocExists || !confirmCheck.checked || busy) return;
+      const finalCheck = window.confirm("Permanently delete this MicroMCQ account? This cannot be undone.");
+      if (!finalCheck) return;
+
+      setBusy(true);
+      showStatus("Re-verifying your Google account…", "info");
+      try {
+        // Re-authenticate immediately before destructive operations.
+        const credentialResult = await reauthenticateWithPopup(user, provider);
+        if (credentialResult.user.uid !== user.uid) {
+          throw new Error("The verified Google account does not match the signed-in MicroMCQ account. Nothing was deleted.");
+        }
+
+        // Current Firestore Rules permit a user to delete only users/{their UID}.
+        // This removes the profile document and its leaderboard statistics.
+        await deleteDoc(doc(db, "users", user.uid));
+
+        // Delete Firebase Authentication account after the profile document.
+        await deleteUser(user);
+
+        $("accountBox").classList.remove("show");
+        $("deleteArea").classList.add("hidden");
+        $("signOutBtn").classList.add("hidden");
+        googleBtn.classList.remove("hidden");
+        googleBtn.disabled = true;
+        showStatus("Your MicroMCQ account and matching user profile have been permanently deleted.", "success");
+      } catch (error) {
+        showStatus("Deletion could not be completed. " + friendlyError(error) + " If your profile was removed but sign-in account remains, contact support so the remaining account can be resolved.", "error");
+        if (auth.currentUser) {
+          try { await refreshAccount(auth.currentUser); } catch (_) {}
+        }
+      } finally {
+        setBusy(false);
+      }
+    });
+
+    // Initialize only after page load; config placeholders keep the page safe until configured.
+    initFirebase();
+  </script>
+</body>
+</html>
